@@ -84,12 +84,12 @@ jobs:
     name: Check stale Pkl output
     runs-on: ubuntu-26.04
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
 
       - name: Install Pkl
-        uses: pkl-community/setup-pkl@0bffd1602015ccf46333e880f81087e73fd1a361 # v0.0.9
+        uses: pkl-community/setup-pkl@v0.0.9
         with:
           pkl-version: ${{ env.PKL_VERSION }}
 
@@ -103,11 +103,11 @@ jobs:
     name: Audit plugin lockfiles
     runs-on: ubuntu-26.04
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
 
-      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
 
       - name: Audit lockfiles for known vulnerabilities
         run: |
@@ -149,7 +149,7 @@ jobs:
           - "pypistats-to-duckdb"
 
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
       - name: Set up Meltano
@@ -164,7 +164,7 @@ jobs:
       - name: Generate MeltyBot token
         if: ${{ matrix.job == 'gh-to-duckdb' }}
         id: app-token
-        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        uses: actions/create-github-app-token@v3.5.0
         with:
           client-id: ${{ secrets.PERSONAL_GITHUB_APP_CLIENT_ID }}
           private-key: ${{ secrets.PERSONAL_GITHUB_APP_PRIVATE_KEY }}
@@ -179,7 +179,7 @@ jobs:
           meltano run --no-install "$MELTANO_JOB_NAME"
 
       - name: Upload Meltano log
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        uses: actions/upload-artifact@v7.0.2
         with:
           name: meltano-${{ matrix.job }}
           path: logs/meltano.log
@@ -191,7 +191,7 @@ jobs:
     needs: [ping-start]
 
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
       - name: Set up Meltano
@@ -209,7 +209,7 @@ jobs:
     needs: [meltano-run, lint]
 
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
       - name: Set up Meltano
@@ -224,10 +224,10 @@ jobs:
     needs: [transform]
     runs-on: ubuntu-26.04
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
-      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           enable-cache: true
           cache-dependency-glob: quarto/requirements.txt
@@ -237,7 +237,7 @@ jobs:
           uv venv quarto/.venv
           uv pip install --python quarto/.venv/bin/python -r quarto/requirements.txt
 
-      - uses: quarto-dev/quarto-actions/setup@8a96df13519ee81fd526f2dfca5962811136661b # v2.2.0
+      - uses: quarto-dev/quarto-actions/setup@v2.2.0
 
       - name: Render Quarto site
         env:
@@ -251,7 +251,7 @@ jobs:
           quarto render quarto
 
       - name: Upload Quarto build
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        uses: actions/upload-artifact@v7.0.2
         with:
           name: quarto-build
           path: quarto/_site
@@ -264,7 +264,7 @@ jobs:
       contents: read
       pull-requests: write # Update the PR with the Vercel preview URL if this is a PR run
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
       - name: Set Git config
@@ -272,13 +272,13 @@ jobs:
           git config --global --add safe.directory /__w/meltano-dogfood/meltano-dogfood
 
       - name: Download Quarto build
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        uses: actions/download-artifact@v8.0.2
         with:
           name: quarto-build
           path: quarto/_site
 
       - name: Deploy
-        uses: amondnet/vercel-action@de09aeac2ace6599ec9b11ef87558759a496bac4 # v42.3.0
+        uses: amondnet/vercel-action@v42.3.0
         with:
           github-comment: ${{ github.event_name == 'pull_request' && 'true' || 'false' }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
