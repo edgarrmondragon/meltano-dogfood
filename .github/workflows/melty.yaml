@@ -15,6 +15,7 @@ on:
       - plugins/**/*
       - transform/models/**/*.sql
       - transform/models/**/*.yml
+      - .github/actions/setup-meltano/**
       - .github/workflows/melty.yaml
       - quarto/**/*.qmd
       - quarto/_quarto.yml
@@ -30,6 +31,7 @@ on:
       - plugins/**/*
       - transform/models/**/*.sql
       - transform/models/**/*.yml
+      - .github/actions/setup-meltano/**
       - .github/workflows/melty.yaml
       - quarto/**/*.qmd
       - quarto/_quarto.yml
@@ -134,14 +136,9 @@ jobs:
     runs-on: ubuntu-26.04
     needs: [ping-start]
     continue-on-error: true
-    container:
-      image: ghcr.io/meltano/meltano:latest-python3.14-slim # zizmor: ignore[unpinned-images]
-      credentials:
-        username: ${{ github.actor }}
-        password: ${{ secrets.GHCR_IO_TOKEN }}
-      env:
-        TAP_READTHEDOCS_TOKEN: ${{ secrets.TAP_READTHEDOCS_TOKEN }}
-        TAP_STACKEXCHANGE_KEY: ${{ secrets.TAP_STACKEXCHANGE_KEY }}
+    env:
+      TAP_READTHEDOCS_TOKEN: ${{ secrets.TAP_READTHEDOCS_TOKEN }}
+      TAP_STACKEXCHANGE_KEY: ${{ secrets.TAP_STACKEXCHANGE_KEY }}
     strategy:
       fail-fast: false
       matrix:
@@ -155,9 +152,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Check Meltano
-        run: |
-          meltano --version
+      - name: Set up Meltano
+        uses: $/.github/actions/setup-meltano
 
       - name: Install plugins
         env:
@@ -193,19 +189,13 @@ jobs:
     runs-on: ubuntu-26.04
     continue-on-error: true
     needs: [ping-start]
-    container:
-      image: ghcr.io/meltano/meltano:latest-python3.14-slim # zizmor: ignore[unpinned-images]
-      credentials:
-        username: ${{ github.actor }}
-        password: ${{ secrets.GHCR_IO_TOKEN }}
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Check Meltano
-        run: |
-          meltano --version
+      - name: Set up Meltano
+        uses: $/.github/actions/setup-meltano
 
       - name: Lint
         env:
@@ -217,19 +207,13 @@ jobs:
     name: Data Transformation with dbt (DuckDB)
     runs-on: ubuntu-26.04
     needs: [meltano-run, lint]
-    container:
-      image: ghcr.io/meltano/meltano:latest-python3.14-slim # zizmor: ignore[unpinned-images]
-      credentials:
-        username: ${{ github.actor }}
-        password: ${{ secrets.GHCR_IO_TOKEN }}
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Check Meltano
-        run: |
-          meltano --version
+      - name: Set up Meltano
+        uses: $/.github/actions/setup-meltano
 
       - name: Transform and Test
         run: |

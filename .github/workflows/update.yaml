@@ -17,11 +17,6 @@ jobs:
   meltano-lock:
     name: Meltano Lock Update
     runs-on: ubuntu-26.04
-    container:
-      image: ghcr.io/meltano/meltano:latest-python3.14-slim # zizmor: ignore[unpinned-images]
-      credentials:
-        username: ${{ github.actor }}
-        password: ${{ secrets.GHCR_IO_TOKEN }}
     permissions:
       contents: write # Update lock files
       pull-requests: write # Create Pull Requests
@@ -32,9 +27,8 @@ jobs:
       with:
         persist-credentials: false
 
-    - name: Check Meltano
-      run: |
-        meltano --version
+    - name: Set up Meltano
+      uses: $/.github/actions/setup-meltano
 
     - name: Meltano Lock Update
       run: |

@@ -1,0 +1,32 @@
+name: Set up Meltano
+description: Install Meltano from source using uv
+
+inputs:
+  ref:
+    description: Git ref (branch, tag or commit) of meltano/meltano to install
+    required: false
+    default: main
+  python-version:
+    description: Python version used to run Meltano and create the plugin virtual environments
+    required: false
+    default: "3.14"
+
+runs:
+  using: composite
+  steps:
+    - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+
+    - name: Install Meltano
+      shell: bash
+      env:
+        MELTANO_REF: ${{ inputs.ref }}
+        MELTANO_PYTHON_VERSION: ${{ inputs.python-version }}
+      run: |
+        uv tool install \
+          --python "$MELTANO_PYTHON_VERSION" \
+          "meltano[postgres] @ git+https://github.com/meltano/meltano@$MELTANO_REF"
+
+    - name: Check Meltano
+      shell: bash
+      run: |
+        meltano --version
